@@ -8,7 +8,7 @@
 
 **Paste.** A paired Mac can relay clipboard data. Test a short, harmless sentence first. Both computers can retain history. [Check the permissions](privacy.md).
 
-The English and Chinese animations use the actual GPUI preview views with fictional media and clipboard entries. Transitions, cursor highlights and timing are illustrative.
+The English and Chinese animations use the actual GPUI preview views with fictional media and clipboard entries. Transitions, cursor highlights and timing are illustrative. See the [15-second timeline and music credits](../design/fast-cut.md).
 
 ![中文产品演示](../assets/wdrop-zh.gif)
 

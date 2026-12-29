@@ -39,6 +39,8 @@ No font binaries are bundled. The presentation takes inspiration from
 [reverse-api-engineer](https://github.com/kalil0321/reverse-api-engineer).
 Its artwork, code and demo footage are not bundled.
 
+The optional MP4 render uses a [separately licensed recording](design/fast-cut.md). The repository contains the silent animations and excludes that audio.
+
 AirPlay, AirDrop, iPhone and Mac are trademarks of Apple Inc. Windows is a
 trademark of Microsoft. wdrop is an independent project with no endorsement
 from those companies or the upstream projects.

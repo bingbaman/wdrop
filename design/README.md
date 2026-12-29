@@ -12,9 +12,13 @@ blender --background --python finalcats.py -- ./sleep 1024 112
 ffmpeg -n -i awake/Awake.png -vf scale=256:256:flags=lanczos -c:v png -frames:v 1 cat.ico
 ```
 
-## Rebuild the two cuts
+## Homepage animation
 
-The 20-second editorial film uses [motion.cjs](motion.cjs). The 22-second motion study uses [Cinetic Studio 3.1](https://github.com/Leonxlnx/cinetic/tree/07e41b240ad41e3831732b2257e491882b6c4ef3/skills/cinetic-studio). Its [cue sheet](cue.py) uses the upstream motion module for distance-based paths, staggered movement, word replacement and mark alignment. Obtain the upstream tools separately. Both scores are original synthesized stereo cues with no external recordings. All media titles and files are examples. The animated pointers, highlight, phone illustration and paste destination are editorial overlays.
+Follow the [15-second cut](fast-cut.md) to rebuild the English and Chinese homepage GIFs or render the MP4s with music. The commands below create the input snapshots.
+
+## Rebuild the two earlier cuts
+
+The 20-second editorial film uses [motion.cjs](motion.cjs). The 22-second motion study uses [Cinetic Studio 3.1](https://github.com/Leonxlnx/cinetic/tree/07e41b240ad41e3831732b2257e491882b6c4ef3/skills/cinetic-studio). Its [cue sheet](cue.py) uses the upstream motion module for distance-based paths, staggered movement, word replacement and mark alignment. Obtain the upstream tools separately. Both early scores are original synthesized stereo cues with no external recordings. All media titles and files are examples. The animated pointers, highlight, phone illustration and paste destination are editorial overlays.
 
 Use Windows x64 with Node 24, FFmpeg with libx264, Python 3.11+ with NumPy, and the [Rust build tools](../docs/build.md). Work in a new sibling of the checkout. Set `CINETIC_SCRIPTS` to the full path of Cinetic Studio's scripts directory. Start at the repository root. The snapshot feature is for testing only.
 
