@@ -127,7 +127,13 @@ def missing(package: dict, terms: str) -> dict[str, str]:
     if (package["name"], package["version"], rev, package["license"]) == (
         "seahash", "4.1.0", "94b632aeac099031c373599313d5b5f0acbbaec0", "MIT"
     ):
-        return {"REVIEW: MIT from Cargo metadata; no license file in archive, standard terms supplied": terms}
+        if package["authors"] != ["ticki <ticki@users.noreply.github.com>", "Tom Almeida <tom@tommoa.me>"]:
+            raise ValueError("Unexpected SeaHash attribution")
+        return {
+            "https://docs.rs/crate/seahash/4.1.0/source/Cargo.toml.orig "
+            "(MIT declaration, credited to package authors, standard MIT text)":
+            "Copyright (c) ticki, Tom Almeida and SeaHash contributors\n\n" + terms
+        }
     raise ValueError(f"Review missing license for {package['name']} {package['version']}")
 
 
@@ -154,12 +160,13 @@ def render() -> tuple[bytes, int, int]:
         "Equivalent texts differing only in whitespace share one reference. Some upstream",
         "archives include notices for tests or optional components. These are retained.",
         "The reviewed repository-root MIT files referenced by URL supplied the missing",
-        "workspace notices. REVIEW flags identify unresolved provenance for manual review.",
+        "workspace notices. See the SeaHash entry for the separate package metadata attribution.",
         "Generated with eng/cargo_credits.py. This inventory does not replace a license review.",
     ]
     for key, docs in notices.items():
         p = packages[key]
-        if not any(NAMES.match(Path(k).name) and not k.upper().startswith(("AUTHORS", "COPYRIGHT", "NOTICE"))
+        if not any((NAMES.match(Path(k).name) or k.lower() in {"licenses/mit.txt", "licenses/apache-2.0.txt"})
+                   and not k.upper().startswith(("AUTHORS", "COPYRIGHT", "NOTICE"))
                    for k in docs):
             docs.update(missing(p, terms))
         lines += ["", f"{key[0]} {key[1]} [{''.join(scopes[key])}] | {p['license'] or 'see attached notice'}"]

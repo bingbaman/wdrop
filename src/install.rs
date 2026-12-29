@@ -3,7 +3,7 @@ use crate::{config::*, shell::*};
 use sha2::{Digest, Sha256};
 use std::{
     fs::{self, File},
-    io::{self, Write},
+    io::{self, Read, Write},
     net::Ipv4Addr,
     os::windows::{fs::OpenOptionsExt, process::CommandExt},
     path::{Path, PathBuf},
@@ -17,6 +17,12 @@ const MEDIA: Asset = (
     "9d3a51c15fc9db857351195e7eb7bbb21700d9ae25d936a54bcf8536b62cca18",
     120000000,
 );
+const AUDIO: Asset = (
+    "https://github.com/YimingZhanshen/Airplay2OnWindows/releases/download/v1.0.0/AirPlay-win-x64.zip",
+    "b0ef4db9bc7f5afc5301f87125138d97f2cc62d713d3e6a4f890b2b82d486cb1",
+    125000000,
+);
+const AUDIO_MAP: &str = include_str!("../eng/audio.list");
 const DOTNET: Asset = (
     "https://builds.dotnet.microsoft.com/dotnet/Runtime/8.0.34/dotnet-runtime-8.0.34-win-x64.zip",
     "7c605e2a187cb315d90b6b595358260443df863040d6c95597f8d8a2f2061786",
@@ -40,7 +46,7 @@ const BONJOUR: Asset = (
 const MAP: &str = include_str!("../eng/screen.list");
 const FFI: &str = "bin/crosspaste_ffi.dll";
 const FFI_HASH: &str = "E599CCB43CB67329F05F526078327E1BABCE117C654B53975042C8AA90D60031";
-const REG: &str = r"Software\Microsoft\Windows\CurrentVersion\Uninstall\wdrop-0.8.1-dev";
+const REG: &str = r"Software\Microsoft\Windows\CurrentVersion\Uninstall\wdrop-0.8.1-beta.1";
 const RUN: &str = r"Software\Microsoft\Windows\CurrentVersion\Run";
 fn system() -> PathBuf {
     PathBuf::from(std::env::var_os("SystemRoot").unwrap()).join("System32")
@@ -123,10 +129,36 @@ fn prepare_archive(which: Asset, path: &Path, to: &Path) -> R<()> {
             };
         }
         fs::create_dir_all(dst.parent().unwrap()).map_err(err)?;
-        let mut entry = z.by_name(src).map_err(err)?;
         let tmp = dst.with_extension(format!("{}.part", stamp()));
         let mut f = File::create_new(&tmp).map_err(err)?;
-        io::copy(&mut entry, &mut f).map_err(err)?;
+        if which == AUDIO {
+            // The pinned ZIP uses method 14. The entry starts with a four-byte
+            // version/properties header and carries its size in the ZIP directory.
+            let index = z.index_for_name(src).ok_or("Missing audio dependency")?;
+            let mut entry = z.by_index_raw(index).map_err(err)?;
+            let size = entry.size();
+            let mut header = [0; 4];
+            entry.read_exact(&mut header).map_err(err)?;
+            if header[2..] != [5, 0] || size > 32 * 1024 * 1024 {
+                return Err("Invalid audio entry".into());
+            }
+            let options = lzma_rs::decompress::Options {
+                unpacked_size: lzma_rs::decompress::UnpackedSize::UseProvided(Some(size)),
+                memlimit: Some(64 * 1024 * 1024),
+                ..Default::default()
+            };
+            let mut output = io::BufWriter::new(&mut f);
+            lzma_rs::lzma_decompress_with_options(
+                &mut io::BufReader::new(entry),
+                &mut output,
+                &options,
+            )
+            .map_err(err)?;
+            output.flush().map_err(err)?;
+        } else {
+            let mut entry = z.by_name(src).map_err(err)?;
+            io::copy(&mut entry, &mut f).map_err(err)?;
+        }
         f.flush().map_err(err)?;
         drop(f);
         if !sha.is_empty() && !trusted(&tmp, sha) {
@@ -134,8 +166,9 @@ fn prepare_archive(which: Asset, path: &Path, to: &Path) -> R<()> {
         }
         fs::rename(tmp, dst).map_err(err)
     };
-    if which == MEDIA {
-        for row in MAP.lines() {
+    if which == MEDIA || which == AUDIO {
+        let manifest = if which == AUDIO { AUDIO_MAP } else { MAP };
+        for row in manifest.lines() {
             let mut fields = row.split_whitespace();
             let (h, s, n) = (
                 fields.next().unwrap(),
@@ -173,11 +206,18 @@ fn unpack_fresh(which: Asset, dest: &Path) -> R<()> {
     prepare_archive(which, &file, &tmp)?;
     fs::rename(tmp, dest).map_err(err)
 }
+fn audio_ready(root: &Path) -> bool {
+    AUDIO_MAP.lines().all(|line| {
+        let fields: Vec<_> = line.split_whitespace().collect();
+        trusted(&root.join(fields[2]), fields[0])
+    })
+}
 pub fn media_present(audio: bool) -> bool {
     if audio {
         base()
             .join("Audio/runtime/host/fxr/8.0.34/hostfxr.dll")
             .is_file()
+            && audio_ready(&base().join("Audio"))
     } else {
         let p = base().join("Screen");
         MAP.lines()
@@ -187,7 +227,13 @@ pub fn media_present(audio: bool) -> bool {
 pub fn prepare_media(audio: bool) -> R<()> {
     if !media_present(audio) {
         if audio {
-            unpack_fresh(DOTNET, &base().join("Audio/runtime"))?
+            let audio = base().join("Audio");
+            if !audio_ready(&audio) {
+                prepare_archive(AUDIO, &fetch(AUDIO)?, &audio)?;
+            }
+            if !audio.join("runtime/host/fxr/8.0.34/hostfxr.dll").is_file() {
+                unpack_fresh(DOTNET, &audio.join("runtime"))?;
+            }
         } else {
             prepare_archive(MEDIA, &fetch(MEDIA)?, &base().join("Screen"))?
         }
@@ -228,15 +274,16 @@ pub fn prepare_share() -> R<()> {
     }
 }
 pub fn verify_archives(args: &[String]) -> R<()> {
-    if args.len() != 4 {
-        return Err("需要三个归档和一个新目录".into());
+    if args.len() != 5 {
+        return Err("Expected four archives and a new directory".into());
     }
-    let dest = Path::new(&args[3]);
+    let dest = Path::new(&args[4]);
     fs::create_dir(dest).map_err(err)?;
     for (idx, (a, p)) in [
         (MEDIA, "Screen"),
         (DOTNET, "Audio/runtime"),
         (SHARE, "CrossPaste"),
+        (AUDIO, "Audio"),
     ]
     .into_iter()
     .enumerate()
@@ -396,7 +443,7 @@ pub fn register() -> R<()> {
     ] {
         k.set_value(n, &v).map_err(err)?
     }
-    let ok=ps(r#"$ErrorActionPreference='Stop';$w=New-Object -ComObject WScript.Shell;$f=Join-Path ([Environment]::GetFolderPath('Programs')) 'wdrop 0.8.lnk';if(!(Test-Path -LiteralPath $f)){$s=$w.CreateShortcut($f);$s.TargetPath=$env:WD_EXE;$s.Save()}"#).env("WD_EXE",app).status().map_err(err)?;
+    let ok=ps(r#"$ErrorActionPreference='Stop';$w=New-Object -ComObject WScript.Shell;$f=Join-Path ([Environment]::GetFolderPath('Programs')) 'wdrop 0.8.1 Beta.lnk';if(!(Test-Path -LiteralPath $f)){$s=$w.CreateShortcut($f);$s.TargetPath=$env:WD_EXE;$s.Save()}"#).env("WD_EXE",app).status().map_err(err)?;
     if !ok.success() {
         return Err("开始菜单快捷方式创建失败".into());
     }
@@ -420,9 +467,9 @@ pub fn uninstall() -> R<()> {
     firewall("remove", None)?;
     login(false)?;
     let link = PathBuf::from(std::env::var_os("APPDATA").ok_or("缺少用户目录")?)
-        .join("Microsoft/Windows/Start Menu/Programs/wdrop 0.8.lnk");
+        .join("Microsoft/Windows/Start Menu/Programs/wdrop 0.8.1 Beta.lnk");
     if link.is_file() {
-        fs::rename(link, saved.join("wdrop 0.8.lnk")).map_err(err)?
+        fs::rename(link, saved.join("wdrop 0.8.1 Beta.lnk")).map_err(err)?
     }
     let k = RegKey::predef(HKEY_CURRENT_USER);
     if k.open_subkey(REG).is_ok() {
@@ -454,6 +501,26 @@ mod tests {
         assert!(names.len() > 80)
     }
     #[test]
+    fn audio_pins_cover_the_codec_and_are_safe() {
+        let mut seen = std::collections::HashSet::new();
+        for line in AUDIO_MAP.lines() {
+            let f: Vec<_> = line.split_whitespace().collect();
+            assert_eq!(f.len(), 3);
+            assert_eq!(f[0].len(), 64);
+            assert!(f[0].bytes().all(|c| c.is_ascii_hexdigit()));
+            assert!(f[2].ends_with(".dll"));
+            assert!(
+                Path::new(f[2])
+                    .components()
+                    .all(|c| matches!(c, std::path::Component::Normal(_)))
+            );
+            assert!(seen.insert(f[2]));
+            assert_eq!(f[1], f[2].rsplit('/').next().unwrap());
+        }
+        assert!(seen.contains("libfdk-aac-2.dll"));
+        assert!(!seen.contains("AirPlay.dll"));
+    }
+    #[test]
     fn damaged_download() {
         let dir = std::env::temp_dir().join(format!("wdrop-digest-{}", stamp()));
         fs::create_dir(&dir).unwrap();
@@ -465,7 +532,7 @@ mod tests {
     }
     #[test]
     fn fixed_sources() {
-        for (s, d, n) in [SHARE, MEDIA, DROP, DOTNET, BONJOUR] {
+        for (s, d, n) in [SHARE, MEDIA, DROP, DOTNET, BONJOUR, AUDIO] {
             assert!(s.starts_with("https://"));
             assert!(d.len() == 64 && d.bytes().all(|b| b.is_ascii_hexdigit()));
             assert!(n <= 125000000)

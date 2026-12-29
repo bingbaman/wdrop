@@ -7,7 +7,7 @@ drivers, certificates, codecs or services.
 
 The Windows sync helper loads the CrossPaste FFI library directly. Review
 the combined program, matching source and network access obligations under
-[AGPLv3 `13](LICENSES/CrossPaste-AGPL3.txt) before distributing that combination.
+[AGPLv3 section 13](LICENSES/CrossPaste-AGPL3.txt) before distributing that combination.
 The process boundary alone does not settle those obligations. The Mirract
 reference is documented in [the control crate](crates/control/NOTICE.md).
 See [the build guide](docs/build.md) for exact inputs and [the release
@@ -29,6 +29,22 @@ checklist](RELEASING.md) for open reviews.
 | 桌面组件 | DeskBox 可选，通过本机标准输入输出向指定组件推送播放状态 | 本目录没有 DeskBox 本体、组件包或真实组件配置。单独取得相应分发权后才可随包提供。 |
 | 蓝牙控制 | 参考 [Mirract v1.8.5](https://github.com/RayrenSX/iPhoneMirror/tree/v1.8.5) 的 HID 设计，Rust 实现相对鼠标与实验性绝对坐标报告 | RayrenSX 和贡献者，GPL-3.0-only。详见 LICENSES/Mirract-reference.md。 |
 
+
+## Windows online setup 0.8.1-beta.1
+
+The setup EXE includes the desktop, the sync host, the modified UxPlay and
+Airplay2OnWindows executables, the .NET EventLog reference assembly and
+these notices. The [tagged source and build instructions](https://github.com/cc17816131626-maker/wdrop/tree/v0.8.1-beta.1/docs/build.md)
+include the exact receiver revisions and build scripts. See the pinned upstreams
+above and [receiver inputs](https://github.com/cc17816131626-maker/wdrop/blob/v0.8.1-beta.1/eng/receivers/prepare.py).
+For Microsoft System.Diagnostics.EventLog see the included .NET notices and
+[.NET sources](https://github.com/dotnet/runtime/tree/v8.0.0/src/libraries/System.Diagnostics.EventLog).
+The Windows desktop and installer do not include CrossPaste's FFI DLL,
+NekoDrop, Wi-Fi drivers, Bonjour, the external GStreamer plugins or FDK AAC.
+When selected, these dependencies are downloaded from the pinned upstreams.
+For the optional CrossPaste component, see [its complete upstream project](https://github.com/CrossPaste/crosspaste-desktop/tree/3.0.0.3190)
+and the [matching sync host source](https://github.com/cc17816131626-maker/wdrop/tree/v0.8.1-beta.1/crates/sharing).
+Do not distribute a locally assembled offline image without reviewing its additional components.
 
 ## Artwork and names
 

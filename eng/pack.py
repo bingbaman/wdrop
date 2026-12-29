@@ -20,7 +20,7 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parent.parent
 ENG = ROOT / "eng"
-PRODUCT = "wdrop-0.8.1-dev.12"
+PRODUCT = "wdrop-0.8.1-beta.1"
 LIMIT = 140 * 1024 * 1024  # setup/src/main.rs: upper bound on the embedded zip
 Inventory = dict[str, tuple[Path, str]]
 
@@ -184,8 +184,19 @@ def pack(stage: Path, binaries: Path, out: Path):
     need(not out.is_symlink() and (not out.exists() or (out.is_dir() and not any(out.iterdir()))),
          "Use a new, empty output directory")
     files = inventory(stage, binaries)
+    audio = {}
+    for row in (ENG / "audio.list").read_text("ascii").splitlines():
+        h, src, rel = row.split()
+        name = "Audio/" + canonical(rel)
+        need(name not in audio and rel.split("/")[-1] == src, "Invalid audio entry")
+        need(files[name][1] == valid_hash(h), "Audio source pin mismatch")
+        audio[name] = h
     standard = {name: item for name, item in files.items()
-                if not name.startswith(("Screen/", "Audio/runtime/")) or name == "Screen/uxplay.exe"}
+                if name not in audio and (not name.startswith(("Screen/", "Audio/runtime/"))
+                                         or name == "Screen/uxplay.exe")}
+    bundled_audio = {n for n in standard if n.startswith("Audio/") and n.endswith(".dll")}
+    need(bundled_audio == {"Audio/AirPlay.dll", "Audio/System.Diagnostics.EventLog.dll"},
+         "The online setup can only embed the receiver and its .NET reference assembly")
     out.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="wdpack-", dir=out.parent) as tmp:
         work = Path(tmp)

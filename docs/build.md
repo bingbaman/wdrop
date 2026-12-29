@@ -1,6 +1,6 @@
 # Build wdrop on Windows x64
 
-The desktop, sync helper and installer have separate locks. Start in a fresh checkout on Windows with Git, the x64 MSVC Rust toolchain, Visual Studio C++ tools and the Windows SDK. The source preview was tested with Rust 1.100.0. Use Python 3.11+ for packaging. Keep the checkout and scratch path short.
+The desktop, sync helper and installer have separate locks. For distributable builds, map absolute paths in every Rust compilation, including Setup. For example, set `$env:CARGO_ENCODED_RUSTFLAGS="--remap-path-prefix=$HOME=/build/home"+[char]31+"--remap-path-prefix=$PWD=/build/wdrop"` before building. The audio build uses MSBuild PathMap. Verify the expanded binaries for machine-specific paths. Start in a fresh checkout on Windows with Git, the x64 MSVC Rust toolchain, Visual Studio C++ tools and the Windows SDK. The source preview was tested with Rust 1.100.0. Use Python 3.11+ for packaging. Keep the checkout and scratch path short.
 
 ## Desktop and isolated tests
 
@@ -47,7 +47,7 @@ The packer verifies [receiver digests](../eng/receivers.sha256), [the media list
 For the optional installer integration test, obtain the matching CrossPaste Windows archive from the pinned URL in `install.rs`. Verify the hash. Run from the same sibling directory with Bonjour available and local test ports free.
 
 ```powershell
-python "$repo/eng/verify_installers.py" ../wdrop-packages ./uxplay-windows.zip ./runtime.zip ./crosspaste-3.0.0-3190-windows-amd64.zip ../wdrop-test
+python "$repo/eng/verify_installers.py" ../wdrop-packages ./uxplay-windows.zip ./runtime.zip ./crosspaste-3.0.0-3190-windows-amd64.zip ./AirPlay-win-x64.zip ../wdrop-test
 ```
 
-Verification uses a fresh data directory and expansion-only mode. The offline variant includes more media files. NekoDrop, drivers and other optional components can still require network access and system consent. Local validation does not clear either installer for redistribution. See [release review](../RELEASING.md).
+Verification uses a fresh data directory and expansion-only mode. The online package downloads the external audio DLLs from the pinned upstream archive, the screen runtime and other selected components on demand. The offline variant includes more media files and is used only as a local reference fixture. NekoDrop, drivers and other optional components can still require network access and system consent. Local validation does not clear either installer for redistribution. See [release review](../RELEASING.md).

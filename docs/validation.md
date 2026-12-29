@@ -1,5 +1,11 @@
 # Validation · 2026-12-29
 
+## 0.8.1-beta.1 · Windows x64
+
+The online setup expanded to 27 files in an isolated directory. Its pinned archives were supplied from a local cache. The resulting directory matched all 401 files of the offline reference by SHA-256, including the 51 additional audio DLLs. A second extraction to the same directory was rejected. The sync library loaded and the native API check passed. Cargo tests passed for the desktop (22), control (49), sharing (18) and receivers (26 including loopback). The 286-version dependency notice inventory and desktop Clippy checks passed. These checks did not install a driver, make new firewall rules, pair live devices or test a clean Windows VM. The online setup is unsigned.
+
+## 0.8.1-dev.12
+
 The Windows x64 source build used rustc 1.100.0. Tests ran on an isolated development machine using cached dependencies. [Build commands](build.md) describe the setup.
 
 | Check | Result |

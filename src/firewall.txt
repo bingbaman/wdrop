@@ -1,10 +1,10 @@
 $ErrorActionPreference='Stop'
-$group='wdrop 0.8.1-dev'
+$group='wdrop 0.8.1-beta.1'
 $base=$env:WD_BASE
 $paths=@('Screen\uxplay.exe','Audio\AirPlay.exe','Sync\wdrop-sync.exe')
 if ($env:WD_OP -eq 'remove') {
  foreach ($i in 0..5) {
-  $r=Get-NetFirewallRule -Name "wdrop-08-$i" -ErrorAction SilentlyContinue
+  $r=Get-NetFirewallRule -Name "wdrop-081b1-$i" -ErrorAction SilentlyContinue
   if ($r) {
    if ($r.Group -ne $group -or ($r | Get-NetFirewallApplicationFilter).Program -ne (Join-Path $base $paths[[int][Math]::Floor($i/2)])){throw 'Foreign rule'}
    $r | Remove-NetFirewallRule
@@ -39,7 +39,7 @@ try {
   $app=Join-Path $base $paths[[int][Math]::Floor($i/2)]
   if (!(Test-Path -LiteralPath $app -PathType Leaf)){throw 'Missing app'}
   $protocol=@('TCP','UDP')[$i%2]
-  $name="wdrop-08-$i"
+  $name="wdrop-081b1-$i"
   $r=Get-NetFirewallRule -Name $name -ErrorAction SilentlyContinue
   if (!$r) {
    $null=New-NetFirewallRule -Name $name -DisplayName "$group $i" -Group $group -Direction Inbound -Action Allow -Enabled True -Profile Private -Program $app -LocalAddress $hostIP.IPAddress -RemoteAddress $remote -Protocol $protocol -LocalPort ($ports[$i].Split(',')) -InterfaceAlias $nic.Name -EdgeTraversalPolicy Block

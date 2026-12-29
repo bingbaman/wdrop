@@ -30,8 +30,8 @@ fn translate(s: &str) -> &str {
         "安装包缺少组件" => "The installer is missing a component.",
         "无效的启动参数" => "Invalid launch arguments.",
         "缺少用户目录" => "User folder not found.",
-        "将 wdrop 0.8.1-dev.12 安装到当前用户目录？\n\n安装前请退出旧版 HUA Link 或 wdrop。首次设置时会按选项准备所需组件。蓝牙控制和剪贴板配对由你单独开启。" => {
-            "Install wdrop 0.8.1-dev.12 for this user?\n\nQuit any older version of HUA Link or wdrop first. Setup will prepare the components you select. Bluetooth control and clipboard pairing are optional and must be enabled separately."
+        "将 wdrop 0.8.1-beta.1 安装到当前用户目录？\n\n安装前请退出旧版 HUA Link 或 wdrop。首次启用功能需联网下载相应组件，系统可能要求确认。蓝牙控制和剪贴板配对由你单独开启。" => {
+            "Install wdrop 0.8.1-beta.1 for this user?\n\nQuit any older version of HUA Link or wdrop first. The first use of each feature downloads its components and may require Windows approval. Bluetooth control and clipboard pairing are optional and must be enabled separately."
         }
         _ => s,
     }
@@ -102,9 +102,9 @@ fn run() -> Res<()> {
         return Err("无效的启动参数".into());
     }
     let dest = PathBuf::from(env::var_os("LOCALAPPDATA").ok_or("缺少用户目录")?)
-        .join("Programs/wdrop/0.8.1-dev");
+        .join("Programs/wdrop/0.8.1-beta.1");
     if dialog(
-        "将 wdrop 0.8.1-dev.12 安装到当前用户目录？\n\n安装前请退出旧版 HUA Link 或 wdrop。首次设置时会按选项准备所需组件。蓝牙控制和剪贴板配对由你单独开启。",
+        "将 wdrop 0.8.1-beta.1 安装到当前用户目录？\n\n安装前请退出旧版 HUA Link 或 wdrop。首次启用功能需联网下载相应组件，系统可能要求确认。蓝牙控制和剪贴板配对由你单独开启。",
         MB_OKCANCEL | MB_ICONINFORMATION,
     ) != IDOK
     {

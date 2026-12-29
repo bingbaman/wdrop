@@ -2,7 +2,13 @@
 
 [English](quick-start.md) · [文档索引](README.md)
 
+## 安装到 Windows x64
+
+[下载在线安装包](https://github.com/cc17816131626-maker/wdrop/releases/download/v0.8.1-beta.1/wdrop-0.8.1-beta.1-Setup.exe)。先退出旧版，双击运行，向导会自动打开。首次使用需要联网下载所选组件。测试版未签名，请核对[发布页的 SHA256SUMS](https://github.com/cc17816131626-maker/wdrop/releases/tag/v0.8.1-beta.1)。普通用户可以直接跳到[连接真机](#连接真机)。
+
 ## 先看界面
+
+以下步骤仅适用于从源码预览的开发者。
 
 在 Windows x64 上准备 Git、[Rust MSVC 工具链](https://rustup.rs/)、Visual Studio 生成工具中的「使用 C++ 的桌面开发」及 Windows SDK。在可写的短路径打开 PowerShell。
 
@@ -18,7 +24,7 @@ cargo run --locked --release -- --preview hover glass --lang zh
 
 ## 连接真机
 
-这是源码开发版。先根据[构建说明](build.md)准备接收组件并在本地生成安装包。单独编译桌面窗口无法完成接收器安装。请使用自己的设备和可信专用网络，先了解[权限与历史记录](privacy.md)。
+通过安装向导配置所需功能。请使用可信专用网络，先了解[权限与历史记录](privacy.md)。
 
 - **隔空播放**。右键托盘猫，进入「安装与配对」，选择「配置并接收」。核对 Bonjour 和防火墙提示。播音乐时点 iPhone 控制中心播放卡片右上角的输出按钮。投画面时点[屏幕镜像](https://support.apple.com/zh-cn/102661)。选中设置页显示的名称，按提示输入配对码。仅音频模式没有配对码。
 - **隔空投送**。先核对 [NekoDrop](https://github.com/zheznanohana/nekodrop) 支持的网卡，再决定是否安装驱动和证书。鼠标悬停打开「隔空投送」，用手机分享一张测试照片。点击「收件文件夹」查看文件。唤醒网卡可能短暂中断 Wi-Fi，建议其他功能走有线网络。

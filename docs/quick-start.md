@@ -2,7 +2,13 @@
 
 [简体中文](quick-start.zh.md) · [Guide index](README.md)
 
+## Install on Windows x64
+
+[Download Setup](https://github.com/cc17816131626-maker/wdrop/releases/download/v0.8.1-beta.1/wdrop-0.8.1-beta.1-Setup.exe). Close older versions, run Setup and choose the features you need. The unsigned beta installs for your Windows user. Check [SHA256SUMS](https://github.com/cc17816131626-maker/wdrop/releases/tag/v0.8.1-beta.1) before running it. Internet access is needed for first use. No developer tools are needed.
+
 ## Preview
+
+The steps below are optional for developers.
 
 On Windows x64, install Git, a current [Rust MSVC toolchain](https://rustup.rs/), Visual Studio Build Tools with **Desktop development with C++**, and the Windows SDK. Open PowerShell in a short, writable path.
 
@@ -24,7 +30,7 @@ Omit `glass` for the monochrome preview. The installed UI defaults to Liquid Gla
 
 ## Connect
 
-This is a development source release. To connect real devices, [build the media components and local installer](build.md) first. Running the standalone preview binary alone does not install receivers. Use your own equipment and a trusted private network. Read [what is stored](privacy.md) before enabling sharing.
+Use the installed app on a trusted private network. Read [what is stored](privacy.md) before enabling sharing.
 
 1. **AirPlay** — Right-click the tray cat, open **Setup**, then select **Set up**. Review the Bonjour and firewall prompts. For music, select the receiver in the iPhone playback panel. For video, use [Control Center → Screen Mirroring](https://support.apple.com/en-us/102661). Select the name shown in Settings and enter the code if prompted. **Audio only** has no pairing code.
 2. **AirDrop** — Install [NekoDrop](https://github.com/zheznanohana/nekodrop) from Setup after checking adapter support. Review its driver and certificate prompts. Hover over the cat and open **AirDrop**. Choose a file on iPhone and share it to the PC. The panel lists received files. Click **Open inbox** to find them. Waking the adapter may interrupt Wi-Fi.

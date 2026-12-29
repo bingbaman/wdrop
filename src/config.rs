@@ -6,7 +6,7 @@ use std::{
     path::{Path, PathBuf},
     time::SystemTime,
 };
-pub const VERSION: &str = "0.8.1-dev.12";
+pub const VERSION: &str = "0.8.1-beta.1";
 pub fn local() -> PathBuf {
     std::env::var_os("LOCALAPPDATA")
         .map(PathBuf::from)
@@ -21,8 +21,8 @@ pub fn base() -> PathBuf {
         .to_owned()
 }
 pub fn target() -> PathBuf {
-    // Point builds in this development family retain the scoped receiver paths.
-    local().join("Programs/wdrop/0.8.1-dev")
+    // Each public build owns its own directory and scoped firewall rules.
+    local().join("Programs/wdrop/0.8.1-beta.1")
 }
 pub fn home() -> PathBuf {
     local().join("HUA/Link")

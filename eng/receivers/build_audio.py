@@ -90,5 +90,5 @@ f='AirPlay.csproj'
 save(f,re.sub(r'.*Makaretu.Dns.Multicast.*\n','',original(f)))
 out=Path(os.environ['HUA_OUT']).resolve()/'Audio'
 out.mkdir(exist_ok=False,parents=True)
-sp.run(['dotnet','publish',root,'-c','Release','--no-self-contained','-o',out,'--nologo','-p:NuGetAudit=true'],check=True)
+sp.run(['dotnet','publish',root,'-c','Release','--no-self-contained','-o',out,'--nologo','-p:NuGetAudit=true',f'-p:PathMap={root.resolve()}=/_/AirPlay','-p:DebugType=None'],check=True)
 shutil.copy2('libfdk-aac-2.dll',out)

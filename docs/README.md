@@ -10,6 +10,6 @@
 | Understand what each process can access | [Privacy and permissions](privacy.md) |
 | Build the Windows components or run tests | [Windows build guide](build.md) |
 | Change a feature | [Architecture](architecture.md) · [Contribution guide](../CONTRIBUTING.md) |
-| Review a source release | [Release notes](releases/0.8.1-dev.12.md) · [Project decisions](01.md) · [Notices](../THIRD_PARTY_NOTICES.md) |
+| Install the Windows beta | [Release notes](releases/0.8.1-beta.1.md) · [Project decisions](01.md) · [Notices](../THIRD_PARTY_NOTICES.md) |
 
 The software interface is available in English and Simplified Chinese. The Turkish project introduction links to English documentation.

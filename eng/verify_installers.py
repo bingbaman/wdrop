@@ -21,7 +21,7 @@ def files(root):
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
-    for name in ("packages","media_zip","runtime_zip","crosspaste_zip","fresh_workdir"):
+    for name in ("packages","media_zip","runtime_zip","crosspaste_zip","audio_zip","fresh_workdir"):
         p.add_argument(name, type=Path)
     a=p.parse_args()
     root=a.fresh_workdir.resolve()
@@ -31,16 +31,16 @@ def main():
     small=root/"online"
     downloaded=root/"verified"
     for kind,path in (("Setup",small),("Offline",full)):
-        exe=(a.packages/f"wdrop-0.8.1-dev.12-{kind}.exe").resolve(strict=True)
+        exe=(a.packages/f"wdrop-0.8.1-beta.1-{kind}.exe").resolve(strict=True)
         run(exe,"--verify-expand",path,env=env)
         run(exe,"--verify-expand",path,env=env,expected=1)
         print(kind,len(files(path)),"files",exe.stat().st_size,"bytes",digest(exe),flush=True)
     partial=files(small)
-    if "Screen/uxplay.exe" not in partial or "Audio/runtime/dotnet.exe" in partial:
+    if "Screen/uxplay.exe" not in partial or "Audio/runtime/dotnet.exe" in partial or "Audio/libfdk-aac-2.dll" in partial:
         raise ValueError("wrong optional component set")
     run(small/"wdrop.exe","--verify-media",a.media_zip.resolve(),a.runtime_zip.resolve(),
-        a.crosspaste_zip.resolve(),downloaded,env=env)
-    for name in ("Screen","Audio/runtime"):
+        a.crosspaste_zip.resolve(),a.audio_zip.resolve(),downloaded,env=env)
+    for name in ("Screen","Audio"):
         for f in (downloaded/name).rglob("*"):
             if f.is_file():
                 dst=small/f.relative_to(downloaded)
