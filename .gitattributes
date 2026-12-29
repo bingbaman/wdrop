@@ -1,0 +1,9 @@
+* text=auto
+*.rs text eol=lf
+*.lock text eol=lf
+*.py text eol=lf
+*.md text eol=lf
+*.png binary
+*.gif binary
+*.ico binary
+LICENSES/* -text -whitespace

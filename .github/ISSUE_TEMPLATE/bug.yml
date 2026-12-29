@@ -1,0 +1,33 @@
+name: Bug report / 问题报告
+description: Reproduce a problem with sample data / 请使用模拟数据复现
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: Never include clipboard contents, device identifiers, addresses, tokens or pairing codes. For security issues read SECURITY.md.
+  - type: input
+    id: version
+    attributes:
+      label: wdrop version and Windows build / 软件及系统版本
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Feature / 功能
+      options:
+        - Tray or language
+        - AirPlay
+        - AirDrop
+        - Clipboard
+        - Setup or build
+        - Experimental controls
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps, expected and actual result / 复现步骤、期望与实际结果
+      description: Indicate preview or device mode. Please redact screenshots.
+    validations:
+      required: true
