@@ -4,7 +4,7 @@
 
 ## 安装到 Windows x64
 
-[下载在线安装包](https://github.com/cc17816131626-maker/wdrop/releases/download/v0.8.1-beta.1/wdrop-0.8.1-beta.1-Setup.exe)。先退出旧版，双击运行，向导会自动打开。首次使用需要联网下载所选组件。测试版未签名，请核对[发布页的 SHA256SUMS](https://github.com/cc17816131626-maker/wdrop/releases/tag/v0.8.1-beta.1)。普通用户可以直接跳到[连接真机](#连接真机)。
+[下载在线安装包](https://github.com/bingbaman/wdrop/releases/download/v0.8.1-beta.1/wdrop-0.8.1-beta.1-Setup.exe)。先退出旧版，双击运行，向导会自动打开。首次使用需要联网下载所选组件。测试版未签名，请核对[发布页的 SHA256SUMS](https://github.com/bingbaman/wdrop/releases/tag/v0.8.1-beta.1)。普通用户可以直接跳到[连接真机](#连接真机)。
 
 ## 先看界面
 
@@ -13,7 +13,7 @@
 在 Windows x64 上准备 Git、[Rust MSVC 工具链](https://rustup.rs/)、Visual Studio 生成工具中的「使用 C++ 的桌面开发」及 Windows SDK。在可写的短路径打开 PowerShell。
 
 ```powershell
-git clone https://github.com/cc17816131626-maker/wdrop.git
+git clone https://github.com/bingbaman/wdrop.git
 cd wdrop
 cargo run --locked --release -- --preview hover glass --lang zh
 ```

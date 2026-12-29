@@ -4,7 +4,7 @@
 
 ## Install on Windows x64
 
-[Download Setup](https://github.com/cc17816131626-maker/wdrop/releases/download/v0.8.1-beta.1/wdrop-0.8.1-beta.1-Setup.exe). Close older versions, run Setup and choose the features you need. The unsigned beta installs for your Windows user. Check [SHA256SUMS](https://github.com/cc17816131626-maker/wdrop/releases/tag/v0.8.1-beta.1) before running it. Internet access is needed for first use. No developer tools are needed.
+[Download Setup](https://github.com/bingbaman/wdrop/releases/download/v0.8.1-beta.1/wdrop-0.8.1-beta.1-Setup.exe). Close older versions, run Setup and choose the features you need. The unsigned beta installs for your Windows user. Check [SHA256SUMS](https://github.com/bingbaman/wdrop/releases/tag/v0.8.1-beta.1) before running it. Internet access is needed for first use. No developer tools are needed.
 
 ## Preview
 
@@ -13,7 +13,7 @@ The steps below are optional for developers.
 On Windows x64, install Git, a current [Rust MSVC toolchain](https://rustup.rs/), Visual Studio Build Tools with **Desktop development with C++**, and the Windows SDK. Open PowerShell in a short, writable path.
 
 ```powershell
-git clone https://github.com/cc17816131626-maker/wdrop.git
+git clone https://github.com/bingbaman/wdrop.git
 cd wdrop
 cargo run --locked --release -- --preview hover glass --lang en
 ```
